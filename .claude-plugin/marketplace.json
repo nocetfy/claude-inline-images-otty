@@ -1,6 +1,6 @@
 {
-  "name": "claude-inline-images",
-  "owner": { "name": "Mechazawa" },
-  "description": "Inline images in the Claude Code terminal",
+  "name": "claude-inline-images-otty",
+  "owner": { "name": "nocetfy" },
+  "description": "Inline images in the Claude Code terminal, at full resolution in Otty too",
   "plugins": [{ "name": "inline-images", "source": "./" }]
 }

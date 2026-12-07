@@ -1,11 +1,12 @@
 {
   "name": "inline-images",
-  "version": "1.3.0",
-  "description": "Gives Claude a show_image tool and shows pasted images and images Claude reads inline in the terminal transcript",
+  "version": "1.3.0-otty.1",
+  "description": "Gives Claude a show_image tool and shows pasted images and images Claude reads inline in the terminal transcript, at full resolution in Otty too",
   "author": {
-    "name": "Mechazawa"
+    "name": "nocetfy"
   },
-  "repository": "https://github.com/Mechazawa/claude-inline-images",
+  "homepage": "https://github.com/nocetfy/claude-inline-images-otty",
+  "repository": "https://github.com/nocetfy/claude-inline-images-otty",
   "license": "MIT",
   "types": "./types/index.d.ts",
   "userConfig": {
