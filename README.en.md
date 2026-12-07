@@ -29,6 +29,9 @@ terminal with kitty graphics, so Claude Code draws images in Otty only when `CLA
 set. With that set, outside tmux and ssh, this fork draws each image in Otty with the kitty graphics protocol, straight
 from its file. In every other terminal it draws what the original draws.
 
+It also adds the `showToolLine` setting, which leaves out the line Claude Code writes above each `show_image` image.
+See [The show_image line](#the-show_image-line).
+
 ## Install
 
 At the prompt of a Claude Code session in the terminal, type:
@@ -141,6 +144,15 @@ To turn this off, open `/config` and set `inline-images.showOpenButton` to `fals
 Press `[ collapse ]` to hide an image and keep only its buttons. Press `[ expand ]` to show it again.
 
 To turn this off, open `/config` and set `inline-images.showCollapseButton` to `false`.
+
+### The show_image line
+
+Above each `show_image` image, Claude Code writes a line for the call, such as
+`● inline-images - show_image (MCP)(path: "/tmp/chart.png", columns: 70)`. To leave it out, open `/config` and set
+`inline-images.showToolLine` to `false`. The line still shows while the call runs, when it fails and in the ctrl+o
+transcript.
+
+With `showToolLine`, `showCollapseButton`, `showCopyButton` and `showOpenButton` all `false`, only the image is drawn.
 
 ## Requirements
 

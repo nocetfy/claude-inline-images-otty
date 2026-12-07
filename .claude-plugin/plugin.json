@@ -1,6 +1,6 @@
 {
   "name": "inline-images",
-  "version": "1.3.0-otty.1",
+  "version": "1.3.0-otty.2",
   "description": "Gives Claude a show_image tool and shows pasted images and images Claude reads inline in the terminal transcript, at full resolution in Otty too",
   "author": {
     "name": "nocetfy"
@@ -56,6 +56,12 @@
       "type": "boolean",
       "title": "Show a collapse button",
       "description": "Draw a button under each image that hides the image until you expand it again",
+      "default": true
+    },
+    "showToolLine": {
+      "type": "boolean",
+      "title": "Show the show_image line",
+      "description": "Draw the line Claude Code writes for each show_image call above its image. Off, the line shows only while the call runs, when it fails and in the ctrl+o transcript",
       "default": true
     }
   }

@@ -307,6 +307,48 @@ test('leaves the collapse button out when showCollapseButton is off', { options:
   expect(await ui.find({ key: 'collapse-t1' })).toBeUndefined()
 })
 
+const SHOW_CALL = { tool_use_id: 't1', tool: TOOL, input: { path: '/x/cat.png' }, isRunning: false, isErrored: false, isInterrupted: false, isExpanded: false }
+
+// What is drawn for the line Claude Code writes for a show_image call: its own row is the `engine` node.
+const toolLine = async ($: Parameters<TestBody>[0], on: Parameters<TestBody>[1], props: Partial<typeof SHOW_CALL> = {}) => {
+  on('ui.render', () => ({ type: 'engine', ref: 0 }))
+
+  const ui = await $.ui.mount({
+    plugin: 'inline-images',
+    surface: 'terminal',
+    component: 'ToolUse',
+    requestId: 't1',
+    props: { ...SHOW_CALL, ...props },
+    viewport: { columns: 120, rows: 40 },
+  })
+
+  return ui.drawn()
+}
+
+test('hides the show_image line once the image is drawn when showToolLine is off', { options: { showToolLine: false } }, async ($, on) => {
+  const drawn = await toolLine($, on)
+
+  expect(drawn).toMatchObject({ type: 'Box' })
+  expect(drawn).not.toHaveProperty('children')
+})
+
+const TOOL_LINE_CASES: [string, Partial<typeof SHOW_CALL>][] = [
+  ['while the call runs', { isRunning: true }],
+  ['when the call fails', { isErrored: true }],
+  ['when the call is interrupted', { isInterrupted: true }],
+  ['in the ctrl+o transcript', { isExpanded: true }],
+]
+
+TOOL_LINE_CASES.forEach(([name, props]) => {
+  test(`keeps the show_image line ${name} when showToolLine is off`, { options: { showToolLine: false } }, async ($, on) => {
+    expect(await toolLine($, on, props)).toMatchObject({ type: 'engine' })
+  })
+})
+
+test('keeps the show_image line when showToolLine is on', async ($, on) => {
+  expect(await toolLine($, on)).toMatchObject({ type: 'engine' })
+})
+
 test('refuses a missing file', async ($, on) => {
   on('fs.stat', () => ({ deny: 'ENOENT' }))
 

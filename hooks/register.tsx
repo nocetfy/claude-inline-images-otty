@@ -348,6 +348,22 @@ export const register: Register = (on, options) => {
     return (await picture($, $.ui.resolve(e), shown, (e.viewport?.columns ?? 80) - 6, e.requestId, look)) ?? next(e)
   })
 
+  // Claude Code draws a line for the call above the image, `● inline-images - show_image (MCP)(path: …)`. Turned off, it
+  // is left out once the image is drawn, and stays while the call runs, when it fails and in the ctrl+o transcript.
+  if (options.showToolLine === false) {
+    on('ui.render', { component: 'ToolUse', props: { tool: FULL_NAME } }, async ($, e, next) => {
+      const { isRunning, isErrored, isInterrupted, isExpanded } = e.props
+
+      if (e.surface !== 'terminal' || isRunning || isErrored || isInterrupted || isExpanded !== false) {
+        return next(e)
+      }
+
+      const { Box } = $.ui.resolve(e)
+
+      return <Box />
+    })
+  }
+
   if (options.showReadImages !== false) {
     on('tool.call', { tool: 'Read' }, async ($, e, next) => {
       const ran = await next(e)

@@ -3,6 +3,14 @@
 This fork's versions are the upstream version with an `-otty.N` suffix. For 1.3.0 and earlier, see
 [Mechazawa/claude-inline-images](https://github.com/Mechazawa/claude-inline-images).
 
+## 1.3.0-otty.2 (2026-12-07)
+
+### Added
+
+- The `showToolLine` setting. Turned off, the line Claude Code writes above each `show_image` image
+  (`● inline-images - show_image (MCP)(path: …)`) is left out once the image is drawn. It still shows while the call
+  runs, when it fails and in the ctrl+o transcript. With it and the three button settings off, only the image is drawn.
+
 ## 1.3.0-otty.1 (2026-12-07)
 
 ### Added

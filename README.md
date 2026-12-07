@@ -20,6 +20,8 @@ iTerm2 里 Claude Code 不画真正的图片，插件改用彩色半块字符来
 
 Otty 对 Claude Code 的版本查询（XTVERSION）回答 `otty(<版本号>)`，Claude Code 不认它是支持 kitty 图形的终端，所以只有设置了 `CLAUDE_CODE_FORCE_TERMINAL_IMAGES` 时，Claude Code 才在 Otty 里画图片。这个分支在 Otty 里、设置了这个变量、并且不在 tmux 里也不是经 ssh 连接时，直接用 kitty 图形协议画图片文件。在其他终端里和原版完全一样。
 
+另外加了 `showToolLine` 设置，可以去掉 Claude Code 在每张 `show_image` 图片上面写的那一行，见 [show_image 那一行](#show_image-那一行)。
+
 ## 安装
 
 在终端里的 Claude Code 会话中输入：
@@ -118,6 +120,12 @@ Claude 用 `Read` 打开图片时（它截的屏、它画的图表），插件�
 按 `[ collapse ]` 隐藏图片，只留下按钮；按 `[ expand ]` 再显示出来。
 
 要关掉，打开 `/config`，把 `inline-images.showCollapseButton` 设为 `false`。
+
+### show_image 那一行
+
+Claude Code 每次调用 `show_image`，都会在图片上面写一行，比如 `● inline-images - show_image (MCP)(path: "/tmp/chart.png", columns: 70)`。不想要这一行，打开 `/config`，把 `inline-images.showToolLine` 设为 `false`。调用还没结束、调用失败时，以及 ctrl+o 的完整记录里，这一行照常显示。
+
+把 `showToolLine`、`showCollapseButton`、`showCopyButton` 和 `showOpenButton` 都设为 `false`，就只显示图片本身。
 
 ## 依赖
 
