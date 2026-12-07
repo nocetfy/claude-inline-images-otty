@@ -88,9 +88,9 @@ test('shows a PNG as an Image sized to keep its aspect ratio', async ($, on) => 
   expect(image?.props).toEqual(expect.objectContaining({ columns: 40, rows: 20 }))
 })
 
-const drawnInOrca = async ($: Parameters<TestBody>[0], on: Parameters<TestBody>[1], env: Record<string, string>, size = 1) => {
+const drawnIn = async ($: Parameters<TestBody>[0], on: Parameters<TestBody>[1], env: Record<string, string>, size = 1) => {
   const commands: string[][] = []
-  mock.env(on, { TERM_PROGRAM: 'Orca', ORCA_IMAGE_PROTOCOL: 'kitty', ...env })
+  mock.env(on, env)
   on('ui.render', () => ({ type: 'engine', ref: 0 }))
   on('fs.stat', () => ({ value: { kind: 'file', size, mtimeMs: 0, isLink: false, realPath: '/x/cat.png' } }))
   on('fs.read', () => ({ value: { base64: bmp(2, 3, [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0]]) } }))
@@ -111,6 +111,9 @@ const drawnInOrca = async ($: Parameters<TestBody>[0], on: Parameters<TestBody>[
 
   return { commands, image: await ui.find({ type: 'Image' }), raster: await ui.find({ type: 'Raster' }) }
 }
+
+const drawnInOrca = async ($: Parameters<TestBody>[0], on: Parameters<TestBody>[1], env: Record<string, string>, size = 1) =>
+  drawnIn($, on, { TERM_PROGRAM: 'Orca', ORCA_IMAGE_PROTOCOL: 'kitty', ...env }, size)
 
 test('shows an Image in Orca from a copy in a private temp folder when Claude Code is told to draw images', async ($, on) => {
   const { commands, image } = await drawnInOrca($, on, { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1' })
@@ -140,6 +143,32 @@ HALF_BLOCK_CASES.forEach(([name, env, size]) => {
     expect(image).toBeUndefined()
     expect(raster).toBeDefined()
   })
+})
+
+const OTTY_CASES: [string, Record<string, string>, boolean][] = [
+  ['shows an Image in Otty when Claude Code is told to draw images', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1' }, true],
+  ['shows an Image in Otty when the flag is True, which Claude Code also takes', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: ' True ' }, true],
+  ['draws half blocks in Otty without the flag', {}, false],
+  ['draws half blocks in Otty when the flag is 0', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '0' }, false],
+  ['draws half blocks in Otty inside tmux', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1', TMUX: '/tmp/tmux-501/default,1,0' }, false],
+  ['draws half blocks in Otty across ssh', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1', SSH_CONNECTION: '10.0.0.2 52144 10.0.0.3 22' }, false],
+  ['draws half blocks in Otty on an ssh terminal', { CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1', SSH_TTY: '/dev/ttys004' }, false],
+]
+
+OTTY_CASES.forEach(([name, env, isImage]) => {
+  test(name, async ($, on) => {
+    const { image, raster } = await drawnIn($, on, { TERM_PROGRAM: 'otty', ...env })
+
+    expect(image !== undefined).toBe(isImage)
+    expect(raster !== undefined).toBe(!isImage)
+  })
+})
+
+test('shows a PNG in Otty from the file itself, with no copy', async ($, on) => {
+  const { commands, image } = await drawnIn($, on, { TERM_PROGRAM: 'otty', CLAUDE_CODE_FORCE_TERMINAL_IMAGES: '1' })
+
+  expect(image?.props.source).toEqual({ file: '/x/cat.png', format: 'png' })
+  expect(commands.some(argv => argv[0] === 'cp' || argv[0] === 'mktemp')).toBe(false)
 })
 
 test('converts a JPEG to PNG before drawing it', async ($, on) => {

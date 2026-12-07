@@ -94,11 +94,25 @@ const inTempDir = async ($: EngineInterface, name: string) => {
   return `${await tempDir}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}${name}`
 }
 
+// Whether Claude Code is told to draw images in a terminal it does not recognise. It reads the flag as true when it
+// is 1, true, yes or on, in any case.
+const forcesImages = async ($: EngineInterface) =>
+  ['1', 'true', 'yes', 'on'].includes((await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES'))?.trim().toLowerCase() ?? '')
+
 // tmux does not pass kitty graphics through, and Claude Code draws an Image in Orca only with this flag.
 const drawsKittyInOrca = async ($: EngineInterface) =>
   (await $.env.get('ORCA_IMAGE_PROTOCOL')) === 'kitty' &&
-  (await $.env.get('CLAUDE_CODE_FORCE_TERMINAL_IMAGES')) === '1' &&
+  (await forcesImages($)) &&
   (await $.env.get('TMUX')) === undefined
+
+// Otty draws kitty graphics, but it answers Claude Code's version query as otty(<version>), so Claude Code draws an
+// Image there only with the flag. Otty reads the image file itself, which it cannot do from across ssh.
+const drawsKittyInOtty = async ($: EngineInterface) =>
+  (await $.env.get('TERM_PROGRAM')) === 'otty' &&
+  (await forcesImages($)) &&
+  (await $.env.get('TMUX')) === undefined &&
+  (await $.env.get('SSH_CONNECTION')) === undefined &&
+  (await $.env.get('SSH_TTY')) === undefined
 
 const pixelSize = async ($: EngineInterface, using: Converter, file: string) => {
   const stdout = await run($, using.size(file)).catch(() => '')
@@ -238,6 +252,7 @@ const picture = async (
   const isKitty =
     (await $.env.get('TERM_PROGRAM')) === 'ghostty' ||
     (await $.env.get('TERM')) === 'xterm-kitty' ||
+    (await drawsKittyInOtty($)) ||
     ((await drawsKittyInOrca($)) && ((await $.fs.stat(shown.file).catch(() => undefined))?.size ?? 0) <= ORCA_MAX_BYTES)
 
   if (isKitty) {
